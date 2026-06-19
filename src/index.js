@@ -1,6 +1,6 @@
 // TikTok — server adapter (Events API). tiktok({ pixelCode, accessToken }).
 
-import { pick } from 'whitebox-adnetworks'
+import { pick } from 'whitebox-pro-adnetworks'
 import { name, signals, eventName } from './spec.js'
 
 const EVENTS = 'https://business-api.tiktok.com/open_api/v1.3/event/track/'

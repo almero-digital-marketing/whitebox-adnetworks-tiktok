@@ -1,7 +1,7 @@
 // TikTok — client pixel (window.ttq, loaded + init'd externally). tiktok().
 // Shares the event_id with the server Events API hit for dedup.
 
-import { cookie, param, removeUndefined, toItems } from 'whitebox-adnetworks/browser'
+import { cookie, param, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
 import { name, events } from './spec.js'
 
 function map(p) {
