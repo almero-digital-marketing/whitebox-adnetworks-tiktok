@@ -16,6 +16,10 @@ function map(p) {
   })
 }
 
+function findClaim(claims, type) {
+  return claims?.find(c => c.type === type)?.value
+}
+
 export function tiktok() {
   return {
     name,
@@ -23,6 +27,17 @@ export function tiktok() {
     collect: () => removeUndefined({ ttclid: param('ttclid'), ttp: cookie('_ttp') }),
     fire(kind, event, payload, eventId) {
       window.ttq.track(kind === 'custom' ? event : (events[event] || event), map(payload), { event_id: eventId })
+    },
+    // Advanced Matching: ttq.identify(…) improves the BROWSER pixel's own
+    // match quality (separate from server Events API's hashed user info).
+    // Plain text in — ttq hashes client-side before sending.
+    identify(claims) {
+      const userData = removeUndefined({
+        email: findClaim(claims, 'email'),
+        phone_number: findClaim(claims, 'phone'),
+      })
+      if (Object.keys(userData).length === 0) return
+      window.ttq.identify(userData)
     },
   }
 }

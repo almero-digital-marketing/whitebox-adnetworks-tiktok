@@ -26,6 +26,7 @@
     "whitebox-pro-adnetworks": "^0.1.0"
   },
   "devDependencies": {
+    "happy-dom": "^20.10.6",
     "vitest": "^2.0.0"
   }
 }

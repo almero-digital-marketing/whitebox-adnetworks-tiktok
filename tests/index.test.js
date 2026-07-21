@@ -21,6 +21,15 @@ describe('tiktok server (Events API)', () => {
     expect(body.data[0].properties).toMatchObject({ value: 9, currency: 'USD', content_id: 's' })
   })
 
+  it('falls back to the raw canonical name for find_location — TikTok has no matching standard event', async () => {
+    let body
+    globalThis.fetch = async (_url, opts) => { body = JSON.parse(opts.body); return { ok: true, json: async () => ({ code: 0 }) } }
+    await server({ pixelCode: 'C', accessToken: 'T' }).sendEvent(
+      { standard: 'find_location', event_id: 'e2', ts: '2026-06-18T00:00:00Z' },
+      {})
+    expect(body.data[0].event).toBe('find_location')
+  })
+
   it('rejects on a non-zero code', async () => {
     globalThis.fetch = async () => ({ ok: true, json: async () => ({ code: 40000, message: 'bad' }) })
     const res = await server({ pixelCode: 'C', accessToken: 'T' }).sendEvent({ standard: 'lead', event_id: 'e2' }, {})
@@ -29,7 +38,7 @@ describe('tiktok server (Events API)', () => {
 })
 
 describe('tiktok client (pixel)', () => {
-  beforeEach(() => { window.ttq = { track: vi.fn() } })
+  beforeEach(() => { window.ttq = { track: vi.fn(), identify: vi.fn() } })
   afterEach(() => { delete window.ttq })
 
   it('fires ttq.track with the mapped payload + shared event_id', () => {
@@ -41,5 +50,24 @@ describe('tiktok client (pixel)', () => {
   it('collects _ttp', () => {
     document.cookie = '_ttp=ttp-collect'
     expect(client().collect().ttp).toBe('ttp-collect')
+  })
+
+  it('identify() calls ttq.identify with mapped fields, plain text (ttq hashes client-side)', () => {
+    client().identify([
+      { type: 'email', name: 'email', value: 'a@x.com' },
+      { type: 'phone', name: 'phone', value: '+15551234567' },
+    ])
+    expect(window.ttq.identify).toHaveBeenCalledWith({ email: 'a@x.com', phone_number: '+15551234567' })
+  })
+
+  it('identify() is a no-op when no claim matches a known field', () => {
+    client().identify([{ type: 'city', name: 'city', value: 'Sofia' }])
+    expect(window.ttq.identify).not.toHaveBeenCalled()
+  })
+
+  it('identify() handles an empty/missing claims array', () => {
+    client().identify([])
+    client().identify(undefined)
+    expect(window.ttq.identify).not.toHaveBeenCalled()
   })
 })
