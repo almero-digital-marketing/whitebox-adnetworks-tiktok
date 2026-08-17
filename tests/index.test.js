@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { tiktok as server } from '../src/index.js'
 import { tiktok as client } from '../src/client.js'
+import { signals } from '../src/spec.js'
 
 describe('tiktok server (Events API)', () => {
   it('is eligible only with creds', () => {
@@ -69,5 +70,30 @@ describe('tiktok client (pixel)', () => {
     client().identify([])
     client().identify(undefined)
     expect(window.ttq.identify).not.toHaveBeenCalled()
+  })
+})
+
+describe('tiktok client — click id', () => {
+  const store = {}
+  beforeEach(() => {
+    for (const k of Object.keys(store)) delete store[k]
+    window.localStorage = {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v) },
+      removeItem: k => { delete store[k] },
+    }
+    window.ttq = { track: vi.fn(), identify: vi.fn() }
+  })
+
+  it('keeps ttclid past the landing page', () => {
+    window.location = { search: '?ttclid=T1' }
+    expect(client().collect().ttclid).toBe('T1')
+    window.location = { search: '' }
+    expect(client().collect().ttclid).toBe('T1')
+  })
+
+  it('declares ttclid as a click id, but the _ttp cookie is not one', () => {
+    expect(signals.find(s => s.name === 'ttclid')?.clickId).toBe(true)
+    expect(signals.find(s => s.key === 'ttp')?.clickId).toBeUndefined()
   })
 })

@@ -1,8 +1,8 @@
 // TikTok — client pixel (window.ttq, loaded + init'd externally). tiktok().
 // Shares the event_id with the server Events API hit for dedup.
 
-import { cookie, param, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
-import { name, events } from './spec.js'
+import { cookie, stickyParam, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
+import { name, events, signals } from './spec.js'
 
 function map(p) {
   const items = toItems(p)
@@ -23,8 +23,9 @@ function findClaim(claims, type) {
 export function tiktok() {
   return {
     name,
+    signals,
     present: () => typeof window !== 'undefined' && window.ttq && typeof window.ttq.track === 'function',
-    collect: () => removeUndefined({ ttclid: param('ttclid'), ttp: cookie('_ttp') }),
+    collect: () => removeUndefined({ ttclid: stickyParam('ttclid'), ttp: cookie('_ttp') }),
     fire(kind, event, payload, eventId) {
       window.ttq.track(kind === 'custom' ? event : (events[event] || event), map(payload), { event_id: eventId })
     },

@@ -19,7 +19,7 @@ export const events = {
 }
 
 export const signals = [
-  { key: 'ttclid', from: 'url', name: 'ttclid' },
+  { key: 'ttclid', from: 'url', name: 'ttclid', clickId: true },
   { key: 'ttp', from: 'cookie', name: '_ttp' },
 ]
 
